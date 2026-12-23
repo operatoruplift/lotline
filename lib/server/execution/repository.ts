@@ -4,6 +4,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { canTransition, type ContributionIntent, type ExecutionState } from '@/lib/domain/execution';
 import type { ExecutionOrder } from './orders';
 import { ServiceError } from '@/lib/server/common';
+import { projectUrl } from '@/lib/supabase/config';
 import type { ExecutionOwner } from './http';
 import { batchSigningEnabled } from './config';
 
@@ -70,7 +71,7 @@ function guestValue(hash: string) {
 }
 
 function client(): SupabaseClient {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const url = projectUrl();
   const key = process.env.SUPABASE_SECRET_KEY?.trim();
   if (!url || !key || (!key.startsWith('sb_secret_') && !key.startsWith('service_role'))) {
     throw new ServiceError('configuration-required', 'The private execution journal is not configured.');

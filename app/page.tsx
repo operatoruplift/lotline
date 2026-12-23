@@ -8,15 +8,17 @@ import { Reveal } from '@/components/reveal';
 import { DEFAULT_BASKET, EXAMPLE_ASSETS } from '@/lib/demo/example';
 import { formatUsdc, validatePlan } from '@/lib/domain/math';
 import { headerSections } from '@/lib/server/features';
+import { supabaseConfig } from '@/lib/supabase/config';
 import styles from './home.module.css';
 
 const rows = validatePlan(DEFAULT_BASKET).allocations.map(allocation => ({ ...allocation, asset: EXAMPLE_ASSETS.find(asset => asset.mint === allocation.mint)!, amount: formatUsdc(allocation.usdcRaw).replace(/0000$/, '') }));
 function SplitBar() { return <div className={styles.splitBar} role="img" aria-label="50 percent Apple, 30 percent Microsoft, 20 percent NVIDIA">{rows.map(row => <span key={row.mint} style={{ width: `${row.weightBps / 100}%` }} />)}</div>; }
 function Signal() { return <div className={styles.signal} aria-label="Illustrative allocation signal, not a price chart"><div><span>YOUR ALLOCATION</span><strong><i /> 100% assigned</strong></div><svg viewBox="0 0 300 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 29 C35 29 36 24 58 25 S84 31 102 21 S128 20 146 23 S169 30 185 18 S211 16 226 18 S250 25 268 11 S289 10 300 5" /><circle cx="268" cy="11" r="3" /></svg></div>; }
+const accountsOn = Boolean(supabaseConfig());
 const features = [
   { title: 'Verified assets', media: 'feature-verified', kicker: '01 / START WITH IDENTITY', text: 'Explore issuer-verified xStocks and ETFs on Solana. Each asset is matched to its exact mint, with its official logo.', link: 'Explore the catalog', href: '/app' },
   { title: 'Your chosen split', media: 'feature-split', kicker: '02 / MAKE IT YOURS', text: 'Choose up to ten assets. Set your own percentages. Every micro-USDC goes exactly where your split says it should.', link: 'Choose your split', href: '/app' },
-  { title: 'A plan to keep', media: 'feature-keep', kicker: '03 / TAKE IT WITH YOU', text: 'Keep a draft on this device, share an exact plan link, or export a CSV. Optional accounts let you save plans across devices.', link: 'Try a shareable plan', href: '/app?mode=example' },
+  { title: 'A plan to keep', media: 'feature-keep', kicker: '03 / TAKE IT WITH YOU', text: 'Keep a draft on this device, share an exact plan link, or export a CSV. ' + (accountsOn ? 'Optional accounts let you save plans across devices.' : 'A plan link opens the same split on another device.'), link: 'Try a shareable plan', href: '/app?mode=example' },
 ];
 const steps = [
   ['Choose your split.', 'Choose verified xStocks from the catalog. Set the percentages for your new contribution.'],
@@ -81,7 +83,7 @@ export default function Home() {
     </section>
     <section className={styles.everyday} aria-label="Precision and everyday access">
       <Reveal><p className={styles.kicker}>A LITTLE MORE PRECISION</p><h2>Every micro-USDC<br />has a place.</h2><p>Your percentages become exact allocations. Mint-aware estimates account for how xStocks display units on Solana.</p><div className={styles.precision}><span>10.000001 USDC</span><strong>5.000001 + 3 + 2</strong><small>A separate precision example · 50 / 30 / 20</small></div></Reveal>
-      <Reveal delay={150}><p className={styles.kicker}>WHEREVER YOUR NEXT STEP TAKES YOU</p><h2>At home on<br />your home screen.</h2><p>Install Lotline on your phone or desktop. Explore the labeled Example offline; reconnect for fresh estimates and account sync.</p><div className={styles.devices} aria-hidden="true"><span /><span /><span /></div><a href="#install-lotline" className="text-button">Install Lotline <ArrowRight size={16} /></a></Reveal>
+      <Reveal delay={150}><p className={styles.kicker}>WHEREVER YOUR NEXT STEP TAKES YOU</p><h2>At home on<br />your home screen.</h2><p>Install Lotline on your phone or desktop. Explore the labeled Example offline; reconnect for fresh estimates{accountsOn ? ' and account sync' : ''}.</p><div className={styles.devices} aria-hidden="true"><span /><span /><span /></div><a href="#install-lotline" className="text-button">Install Lotline <ArrowRight size={16} /></a></Reveal>
     </section>
     <Reveal className={styles.intent}><span className={styles.intentSymbol} aria-hidden="true">↗</span><div><p className={styles.kicker}><ShieldCheck size={13} /> YOUR KEYS. YOUR CALL.</p><h2>A plan, with you in control.</h2><p>Lotline splits your next contribution using percentages you choose. Your existing holdings stay in context. Every trading decision stays with you.</p></div><Link href="/app?mode=example" className="text-button">Try the example <ArrowRight size={16} /></Link></Reveal>
   </main><SiteFooter />{header.markets && <AppTabBar gallery={header.community} />}</>;

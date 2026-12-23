@@ -9,9 +9,19 @@ The current contribution release is tracked in [its deployment and evidence reco
 - Demo and pitch: https://lotlineonsolana.vercel.app/demo
 - Public source: https://github.com/operatoruplift/lotline
 - Vercel project: `lotline`, connected to the public source repository, Next.js framework, Node 22, `npm ci` installation.
-- Dedicated Supabase project recorded by the earlier setup: `uemunksopacicpbjubtg`, named Lotline, region `us-east-1`. This release applies additive migrations and readiness configuration; it creates no project and changes no billing.
+- Dedicated Supabase project recorded by the earlier setup: `uemunksopacicpbjubtg`, named Lotline, region `us-east-1`. This release applies additive migrations and readiness configuration; it creates no project and changes no billing. That project has since stopped: see [Accounts off since 11 November 2026](#accounts-off-since-11-november-2026).
 
 The execution journal migration (`20260914090000_execution_journal.sql`) was applied to the linked Supabase project on September 15, 2026 after reconciling its remote migration history. The guest-owner index/quota migration (`20260915090000_guest_execution_owner_index.sql`) and integrity migration (`20260919090000_execution_integrity.sql`) were applied and checked during the September 20 release. The current deployed readiness endpoint returns HTTP 200 with `state: configuration-required`, `enabled: false` and `reconciliationAvailable: true`. Migration readiness is satisfied; new signing remains blocked by the server Jupiter key, restricted-launch participant policy and paused execution flag. Issuer access policy and funded settlement evidence are also outstanding. The [current September 20 hosted check](releases/2026-09-20/contribution-hosted-live.json) verified public routes, 832 catalog assets, holdings, a quote and scaled units without signing. Earlier September 16 observations included HTTP 503 from the readiness endpoint; that status is historical. See [execution readiness](execution.md).
+
+## Accounts off since 11 November 2026
+
+The Supabase project behind accounts, cloud plans, community plans, the purchase journal and the shared request limiter (`uemunksopacicpbjubtg`) stopped on 11 November 2026, and its address no longer resolves. While `NEXT_PUBLIC_SUPABASE_URL` still names it, `lib/supabase/config.ts` treats it as retired:
+
+- Accounts count as not configured and nothing is sent to the project. The account pages, the planner, `/plans`, the privacy policy and the terms say so.
+- Purchases stay off, because the journal has nowhere to record them.
+- Live reads keep the limiter's spacing and backlog bound inside each server instance (`lib/server/provider-limits.ts`). Several busy instances can together pass a provider's pace, and the provider then refuses. Any other address, or none, still requires the shared limiter on Vercel.
+
+To bring accounts back, create a project, apply every migration in timestamp order, configure Auth as in [accounts](accounts.md), set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` in Vercel, and redeploy. No code change is needed. This repository holds no copy of earlier accounts, saved plans or shared plans.
 
 ## Evidence boundaries
 

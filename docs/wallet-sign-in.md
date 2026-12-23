@@ -1,5 +1,7 @@
 # Wallet sign-in
 
+> Off on lotline.dev since 11 November 2026: the Supabase project behind it stopped. See [deployment](deployment.md#accounts-off-since-11-november-2026).
+
 Added 29 September 2026 behind the server flag `LOTLINE_WALLET_SIGN_IN_ENABLED`. With the flag unset, `/sign-in` and `/sign-up` render exactly as before (the main browser suite asserts it), and no wallet code runs on them.
 
 ## What people get
@@ -18,7 +20,7 @@ Lotline no longer writes the message. The wallet writes it from the page's domai
 
 ## Turning it on
 
-1. In Supabase (project `uemunksopacicpbjubtg`), under **Authentication → Sign In / Providers**, enable **Web3 Wallet** for Solana.
+1. In the Supabase project the site is set to use, under **Authentication → Sign In / Providers**, enable **Web3 Wallet** for Solana.
 2. Under **Authentication → URL Configuration**, keep the **Site URL** on the production host (`https://lotline.dev`). Supabase Auth accepts a sign-in message from any page on the Site URL's host. Add `https://<host>/**` under **Redirect URLs** for every other host that should offer wallet sign-in, such as a preview domain.
 3. Under **Authentication → Rate Limits**, review **Web3 sign-ins** (30 per 5 minutes per IP by default).
 4. Set `LOTLINE_WALLET_SIGN_IN_ENABLED=true` in Vercel and redeploy.

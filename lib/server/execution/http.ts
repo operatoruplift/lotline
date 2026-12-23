@@ -1,6 +1,7 @@
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 import { createHash, randomBytes } from 'node:crypto';
+import { projectUrl } from '@/lib/supabase/config';
 import { serverSupabase } from '@/lib/supabase/server';
 import { cookies } from 'next/headers';
 import { executionConfig, publicExecutionConfig } from './config';
@@ -78,7 +79,7 @@ export async function enforceExecutionRateLimit(owner: ExecutionOwner, request: 
     current.count += 1;
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const url = projectUrl();
   const secret = process.env.SUPABASE_SECRET_KEY?.trim();
   if (!url || !secret?.startsWith('sb_secret_')) throw new ServiceError('configuration-required', 'Guest execution limits are not configured.');
   const db = createClient(url, secret, {

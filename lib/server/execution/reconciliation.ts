@@ -1,6 +1,7 @@
 import 'server-only';
 import { readSmallJson, ServiceError } from '@/lib/server/common';
 import { rpcRequest } from '@/lib/server/solana';
+import { projectUrl } from '@/lib/supabase/config';
 import { getAttempt, transitionAttempt } from './repository';
 import { enforceExecutionRateLimit, failure, json, requireExecutionOwner, requireSameOrigin } from './http';
 import { reconcileRequestSchema } from './schemas';
@@ -9,7 +10,7 @@ import { verifyExecutionReceipt } from './receipts';
 type Scope = { attemptId: string } | { runId: string; legId: string };
 
 export function requireJournalReadiness(requireRpc = true) {
-  if ((requireRpc && !process.env.SOLANA_RPC_URL?.trim()) || !process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+  if ((requireRpc && !process.env.SOLANA_RPC_URL?.trim()) || !projectUrl()
     || !process.env.SUPABASE_SECRET_KEY?.trim().startsWith('sb_secret_')
     || process.env.LOTLINE_EXECUTION_MIGRATIONS_READY !== 'true'
     || process.env.LOTLINE_EXECUTION_REPOSITORY !== 'supabase') {

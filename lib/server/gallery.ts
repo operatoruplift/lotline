@@ -1,10 +1,18 @@
 import 'server-only';
 import { GALLERY_PAGE_SIZE, galleryPlanSchema, type GalleryPlan, type GalleryResponse, type GallerySort } from '../domain/gallery';
+import { projectRetired } from '../supabase/config';
 import { serverSupabase } from '../supabase/server';
+
+const switchedOn = () => process.env.LOTLINE_GALLERY_ENABLED?.trim() === 'true';
 
 /** The gallery needs its migration applied first, so it has its own operator switch. */
 export function galleryEnabled(): boolean {
-  return process.env.LOTLINE_GALLERY_ENABLED?.trim() === 'true';
+  return switchedOn() && !projectRetired();
+}
+
+/** Switched on by the operator, but the project that held the plans is gone: its pages explain that. */
+export function galleryPaused(): boolean {
+  return switchedOn() && projectRetired();
 }
 
 type Client = NonNullable<Awaited<ReturnType<typeof serverSupabase>>>;

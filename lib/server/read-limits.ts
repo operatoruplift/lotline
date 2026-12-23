@@ -1,5 +1,6 @@
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
+import { projectUrl } from '@/lib/supabase/config';
 import { clientAddress, hashedLabel } from './client-address';
 import { ServiceError } from './common';
 import { noStore } from './requests';
@@ -86,7 +87,7 @@ export async function enforceReadRateLimit(request: Request, budget: ReadBudget 
   if (!consumeLocal(`${budget.scope}:${ip}`, budget.perIp)) throw busy();
   const degraded = () => { if (!consumeLocal(`${budget.scope}-degraded:${ip}`, budget.degradedPerIp)) throw busy(); };
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const url = projectUrl();
   const secret = process.env.SUPABASE_SECRET_KEY?.trim();
   if (!url || !secret?.startsWith('sb_secret_')) { degraded(); return; }
 
