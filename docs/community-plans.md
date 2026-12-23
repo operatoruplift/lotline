@@ -1,5 +1,7 @@
 # Community plans
 
+> Off on lotline.dev since 11 November 2026: the Supabase project behind it stopped. See [deployment](deployment.md#accounts-off-since-11-november-2026).
+
 Added 28 September 2026 behind `LOTLINE_GALLERY_ENABLED` (off by default). With the flag unset, `/plans`, `/plans/<id>` and `/api/gallery*` answer 404 (the proxy answers before rendering) and no Community link, share control or sheet entry appears. The main browser suite asserts that.
 
 ## What members see

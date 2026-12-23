@@ -1,5 +1,7 @@
 # Accounts and cloud plans
 
+> Off on lotline.dev since 11 November 2026: the Supabase project behind it stopped. See [deployment](deployment.md#accounts-off-since-11-november-2026).
+
 Accounts are optional. Guests can use Example and Live, keep a local draft, and export plans. Signing in does not upload the current draft. A plan enters Supabase only when the user chooses **Save this plan**.
 
 This document describes current source behavior. The redesign and contribution finish work are deployed in application release `bae159d`; see the [September 20 release record](release-20260920.md). Hosted account observations below retain their original dates and origins; this release did not repeat the real two-user account test or send email. Public signup and recovery remain gated, while existing-account sign-in is available when Supabase is configured.

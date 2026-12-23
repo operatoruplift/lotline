@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ContactLine, LegalPage, type LegalSection } from '@/components/legal/legal-page';
 import { OPERATOR } from '@/lib/legal';
+import { projectRetired } from '@/lib/supabase/config';
 
 export const metadata: Metadata = {
   title: 'Privacy',
@@ -9,11 +10,14 @@ export const metadata: Metadata = {
   alternates: { canonical: '/privacy' },
 };
 
+// This page is static, so pointing the site at a working project and redeploying removes these notes.
+const accountsOff = projectRetired();
 const sections: LegalSection[] = [
   { id: 'without-an-account', title: 'Planning without an account', body: <>
     <p>You can plan, get estimates and export a plan without an account. Your draft (budget, assets and percentages) is saved in this browser. Lotline receives it only when you ask for live data or choose to save it to an account.</p>
   </> },
   { id: 'accounts', title: 'Accounts and sign-in', body: <>
+    {accountsOff && <p><strong>Accounts are switched off right now.</strong> The database that held them stopped on 11 November 2026 and Lotline can no longer reach it, so nobody can sign in, create an account, or open what an account saved. Community plans are off for the same reason. The sections on accounts, purchases, retention and deletion describe what happens while accounts are on.</p>}
     <p>Accounts are optional. Supabase runs sign-in for Lotline. There are two ways in:</p>
     <ul>
       <li><strong>Email and password.</strong> Supabase Auth stores your email address and a hashed password, never the password itself.</li>
@@ -41,7 +45,7 @@ const sections: LegalSection[] = [
     <p>Your browser talks only to lotline.dev, to Supabase for accounts and, on Android, to your wallet app on the same device. Our server makes every other request, so those services see our server, not your device. Each one receives only what the request needs:</p>
     <ul>
       <li><strong>Vercel</strong> hosts lotline.dev and runs our server. It may keep request logs, including IP addresses, under its own policy.</li>
-      <li><strong>Supabase</strong> stores accounts, the records above and our rate-limit counts.</li>
+      <li><strong>Supabase</strong> stores accounts, the records above and our rate-limit counts.{accountsOff && ' It is not in use while accounts are switched off.'}</li>
       <li><strong>Our Solana RPC provider</strong> receives a public wallet address when you load balances, and transaction signatures when a purchase receipt is checked. It also serves public token and price accounts. The address you paste to load balances travels to our server as a query parameter, is held in our server’s memory for at most 15 seconds to avoid repeat requests, and is not stored by Lotline; like any request, it may appear in our host’s request logs.</li>
       <li><strong>Jupiter</strong> receives token addresses and USDC amounts for estimates, with no wallet, and token searches for Markets. For a restricted-launch purchase it receives your wallet’s public address and your signed transaction.</li>
       <li><strong>GeckoTerminal</strong> receives a token’s public address to return its price history for charts.</li>
@@ -54,7 +58,7 @@ const sections: LegalSection[] = [
     <p>To keep live data and accounts available, our server counts requests from each connection. It reads your IP address from our host’s network header. Two counts are kept:</p>
     <ul>
       <li>A short count over a one to ten minute window, keyed by the IP address (an IPv6 address is shortened to its /64 network first). It stays in our server’s memory, is never written to disk, and is dropped when the server needs the room or restarts.</li>
-      <li>A shared count in Supabase, keyed by a salted hash of the IP address (HMAC-SHA-256 with a dedicated server secret; IPv6 by its /64 network), never the address itself. Counts older than a day are removed during routine cleanup.</li>
+      <li>A shared count in Supabase, keyed by a salted hash of the IP address (HMAC-SHA-256 with a dedicated server secret; IPv6 by its /64 network), never the address itself. Counts older than a day are removed during routine cleanup.{accountsOff && ' This count is off while accounts are switched off.'}</li>
     </ul>
   </> },
   { id: 'device', title: 'On your device', body: <>
@@ -90,6 +94,7 @@ const sections: LegalSection[] = [
     </ul>
   </> },
   { id: 'delete', title: 'Deleting your account', body: <>
+    {accountsOff && <p><strong>This can’t run while accounts are switched off,</strong> and Lotline can’t reach the records earlier accounts left.</p>}
     <p>Signed in, open <Link href="/sign-in">Account</Link> (or the account panel in your planner) and choose <strong>Delete account</strong>. After you confirm, Lotline deletes your account and removes:</p>
     <ul>
       <li>your email or wallet sign-in identity and your sessions;</li>
@@ -114,7 +119,7 @@ const sections: LegalSection[] = [
     <p>Lotline is for adults aged 18 or over. It is not directed at children, and we do not knowingly collect data from anyone under 18. If you think a child has made an account, contact us and we will delete it.</p>
   </> },
   { id: 'international', title: 'International use', body: <>
-    <p>Our providers run servers in more than one country, so your data may be processed outside the country where you live. Depending on where you live, you may have rights to access, correct, export or delete your data. Your account’s saved plans are visible to you in the planner, you can export any plan, and you can delete your account at any time. For anything else, contact us.</p>
+    <p>Our providers run servers in more than one country, so your data may be processed outside the country where you live. Depending on where you live, you may have rights to access, correct, export or delete your data. {accountsOff ? 'You can export any plan from the planner. Account controls can’t run while accounts are switched off.' : 'Your account’s saved plans are visible to you in the planner, you can export any plan, and you can delete your account at any time.'} For anything else, contact us.</p>
   </> },
   { id: 'changes', title: 'Changes to this policy', body: <>
     <p>When what Lotline collects changes, we update this page and its date. We describe significant changes here before they apply.</p>

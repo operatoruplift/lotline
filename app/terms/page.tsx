@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ContactLine, LegalPage, type LegalSection } from '@/components/legal/legal-page';
 import { OPERATOR } from '@/lib/legal';
+import { projectRetired } from '@/lib/supabase/config';
 
 export const metadata: Metadata = {
   title: 'Terms',
@@ -45,7 +46,7 @@ const sections: LegalSection[] = [
     </ul>
   </> },
   { id: 'accounts', title: 'Accounts and community plans', body: <>
-    <p>Keep your sign-in details and wallet safe. You are responsible for what happens under your account. You can delete your account at any time from the Account page.</p>
+    <p>{projectRetired() && 'Accounts and community plans are switched off right now, so this section applies only while they are on. '}Keep your sign-in details and wallet safe. You are responsible for what happens under your account. You can delete your account at any time from the Account page.</p>
     <p>If you share a plan, share only a name, display name and split you have the right to share. No spam, advertising, links, impersonation, or offensive or misleading content. You allow us to show your shared plan’s name, display name and split in Lotline until you stop sharing it. Anyone can report a shared plan. A plan reported by three people is hidden until we review it, and we may hide or remove shared plans and suspend accounts that break these terms.</p>
   </> },
   { id: 'use', title: 'Fair use', body: <>
@@ -62,7 +63,7 @@ const sections: LegalSection[] = [
     <p>Some places do not allow these exclusions or limits. Where that is so, they apply only as far as the law permits, and nothing in these terms limits rights you have that cannot be limited.</p>
   </> },
   { id: 'termination', title: 'Ending use', body: <>
-    <p>You can stop using Lotline at any time and delete your account. We may suspend or end your access if you break these terms, if the law requires it, or if we stop offering Lotline. The sections on risks, warranty, liability and governing law continue to apply after that.</p>
+    <p>You can stop using Lotline at any time{!projectRetired() && ' and delete your account'}. We may suspend or end your access if you break these terms, if the law requires it, or if we stop offering Lotline. The sections on risks, warranty, liability and governing law continue to apply after that.</p>
   </> },
   { id: 'changes', title: 'Changes to these terms', body: <>
     <p>We may change these terms. When we do, we update this page and its date, and we describe significant changes here before they apply. If you keep using Lotline after a change applies, you accept the new terms.</p>

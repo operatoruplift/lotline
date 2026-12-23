@@ -3,8 +3,9 @@ import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { AppTabBar } from '@/components/app-tab-bar';
 import { Gallery } from '@/components/gallery/gallery';
+import { GalleryPaused } from '@/components/gallery/gallery-paused';
 import { marketsEnabled } from '@/lib/server/features';
-import { galleryEnabled } from '@/lib/server/gallery';
+import { galleryEnabled, galleryPaused } from '@/lib/server/gallery';
 
 export const metadata: Metadata = {
   title: 'Community plans',
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
 
 export default async function PlansPage() {
   await connection();
-  if (!galleryEnabled()) notFound();
   const markets = marketsEnabled();
+  if (galleryPaused()) return <><GalleryPaused markets={markets} />{markets && <AppTabBar />}</>;
+  if (!galleryEnabled()) notFound();
   return <><Gallery markets={markets} />{markets && <AppTabBar active="community" gallery />}</>;
 }

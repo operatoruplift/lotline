@@ -6,6 +6,7 @@ import type { Basket, Mode } from '@/lib/domain/types';
 import { calendarEvent, nextFutureReview, occurrenceId, scheduleDate, scheduleLocalTime, type ScheduleCadence } from '@/lib/domain/contribution-schedules';
 import { formatUsdc, parseBudget, parsePercent, validatePlan } from '@/lib/domain/math';
 import { readReminder, REMINDER_STORAGE_KEY, type SavedReminder } from '@/lib/client/reminder';
+import { supabaseConfig } from '@/lib/supabase/config';
 
 type CloudReminder = { id: string; budget_raw: string; allocations: { mint: string; bps: string }[]; cadence: ScheduleCadence; timezone: string; next_due_at: string; paused: boolean; plan_version: number };
 const storageKey = REMINDER_STORAGE_KEY;
@@ -132,12 +133,12 @@ export function ContributionSchedule({ basket, mode, onReview }: { basket: Baske
     <div className="schedule-actions">
       <button type="button" className="button secondary" onClick={() => saveLocal()} disabled={!plan.valid || !due || savingCloud}>{saved ? 'Save reminder changes' : 'Save review reminder'}</button>
       {saved && <>
-        <button type="button" className="button secondary" disabled={savingCloud} onClick={() => { if (persist({ ...saved, paused: !saved.paused })) setStatus('Device reminder updated. Sync account to apply this change on other devices.'); }}>{saved.paused ? <><Play size={14} />Resume reminder</> : <><Pause size={14} />Pause reminder</>}</button>
+        <button type="button" className="button secondary" disabled={savingCloud} onClick={() => { if (persist({ ...saved, paused: !saved.paused })) setStatus(supabaseConfig() ? 'Device reminder updated. Sync account to apply this change on other devices.' : 'Device reminder updated.'); }}>{saved.paused ? <><Play size={14} />Resume reminder</> : <><Pause size={14} />Pause reminder</>}</button>
         <button type="button" className="button secondary" onClick={downloadCalendar}><Download size={14} />Add to calendar</button>
         <button type="button" className="button secondary" disabled={savingCloud || saved.paused || !onReview} onClick={() => { onReview?.(structuredClone(saved.basket), saved.mode, occurrenceId(saved.id, saved.nextDueAt)); setStatus('Saved split loaded. Check the amount and request fresh estimates before reviewing a purchase.'); }}>Review saved split</button>
         <button type="button" className="button secondary" disabled={savingCloud || saved.paused} onClick={() => { try { persist({ ...saved, nextDueAt: nextFutureReview(saved.nextDueAt, saved.cadence, saved.timezone, new Date()).toISOString() }); setStatus('Moved to the next future review. No catch-up purchase was created.'); } catch { setStatus('Choose a new future review date.'); } }}>Schedule next review</button>
       </>}
-      {mode !== 'example' && <><button type="button" className="button secondary" onClick={() => void saveCloud()} disabled={!plan.valid || !due || savingCloud}>{savingCloud ? 'Syncing…' : 'Sync account'}</button><button type="button" className="button secondary" onClick={() => void loadCloud()} disabled={savingCloud}>Load account reminders</button></>}
+      {mode !== 'example' && supabaseConfig() && <><button type="button" className="button secondary" onClick={() => void saveCloud()} disabled={!plan.valid || !due || savingCloud}>{savingCloud ? 'Syncing…' : 'Sync account'}</button><button type="button" className="button secondary" onClick={() => void loadCloud()} disabled={savingCloud}>Load account reminders</button></>}
     </div>
     {cloudReminders.length > 0 && <div className="schedule-fields"><label><span>Account reminder</span><select disabled={savingCloud} defaultValue="" onChange={event => restoreCloud(event.target.value)}><option value="" disabled>Choose a saved reminder</option>{cloudReminders.map(reminder => <option key={reminder.id} value={reminder.id}>{formatUsdc(reminder.budget_raw)} USDC · {reminder.cadence} · {reminder.next_due_at.slice(0, 10)}</option>)}</select></label></div>}
     {status && <p className="schedule-cloud-status" role="status">{status}</p>}

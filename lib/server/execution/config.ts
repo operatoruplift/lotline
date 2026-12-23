@@ -2,6 +2,7 @@ import 'server-only';
 import { EXECUTION_POLICY_VERSION, MAX_BATCH_LEGS, type ExecutionLimits } from '@/lib/domain/execution';
 import { SEMANTIC_VALIDATOR_VERSION } from './route-semantics';
 import { addressSchema, ServiceError } from '@/lib/server/common';
+import { projectUrl } from '@/lib/supabase/config';
 import { jupiterExecutionHeaders, JUPITER_EXECUTION_ACCESS_REQUIRED } from './provider-access';
 
 function restrictedWallets(): string[] {
@@ -48,7 +49,7 @@ export function executionConfig(): ExecutionConfig {
   if (!process.env.SOLANA_RPC_URL?.trim()) reasons.push('A server-side Solana RPC URL is required for transaction checks and reconciliation.');
   if (!process.env.SUPABASE_SECRET_KEY?.trim()) reasons.push('The private execution journal is not configured.');
   else if (!process.env.SUPABASE_SECRET_KEY.trim().startsWith('sb_secret_')) reasons.push('The execution journal requires a current sb_secret_ key.');
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()) reasons.push('Supabase must be configured for the private execution journal.');
+  if (!projectUrl()) reasons.push('Supabase must be configured for the private execution journal.');
   if (process.env.LOTLINE_EXECUTION_MIGRATIONS_READY !== 'true') reasons.push('Execution journal migrations have not been confirmed.');
   if (process.env.LOTLINE_EXECUTION_GUEST_MIGRATIONS_READY !== 'true') reasons.push('Guest execution journal migration has not been confirmed.');
   if (process.env.LOTLINE_EXECUTION_INTEGRITY_MIGRATIONS_READY !== 'true') reasons.push('Execution concurrency and immutable-journal migration has not been confirmed.');
@@ -59,7 +60,7 @@ export function executionConfig(): ExecutionConfig {
   if (!restrictedWallets().length) reasons.push('No operator-reviewed wallets are configured for the restricted launch.');
   return {
     enabled: reasons.length === 0,
-    reconciliationAvailable: Boolean(process.env.SOLANA_RPC_URL?.trim() && process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() && process.env.SUPABASE_SECRET_KEY?.trim().startsWith('sb_secret_') && process.env.LOTLINE_EXECUTION_REPOSITORY === 'supabase' && process.env.LOTLINE_EXECUTION_MIGRATIONS_READY === 'true' && process.env.LOTLINE_EXECUTION_GUEST_MIGRATIONS_READY === 'true' && process.env.LOTLINE_EXECUTION_INTEGRITY_MIGRATIONS_READY === 'true'),
+    reconciliationAvailable: Boolean(process.env.SOLANA_RPC_URL?.trim() && projectUrl() && process.env.SUPABASE_SECRET_KEY?.trim().startsWith('sb_secret_') && process.env.LOTLINE_EXECUTION_REPOSITORY === 'supabase' && process.env.LOTLINE_EXECUTION_MIGRATIONS_READY === 'true' && process.env.LOTLINE_EXECUTION_GUEST_MIGRATIONS_READY === 'true' && process.env.LOTLINE_EXECUTION_INTEGRITY_MIGRATIONS_READY === 'true'),
     chain: 'solana:mainnet',
     policyVersion: EXECUTION_POLICY_VERSION,
     validatorVersion: SEMANTIC_VALIDATOR_VERSION,

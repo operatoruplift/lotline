@@ -6,7 +6,7 @@ import { Cloud, LoaderCircle, Plus } from 'lucide-react';
 import type { Basket } from '@/lib/domain/types';
 import { formatUsdc } from '@/lib/domain/math';
 import { MAX_PLAN_ASSETS } from '@/lib/domain/limits';
-import { authEmailEnabled } from '@/lib/supabase/config';
+import { authEmailEnabled, supabaseConfig } from '@/lib/supabase/config';
 import type { CloudPlan } from '@/lib/supabase/plans';
 import { accountLabel } from '@/lib/client/account';
 import { DeleteAccount } from './account/delete-account';
@@ -17,7 +17,9 @@ import styles from './auth.module.css';
 
 type Session = { state: 'loading' | 'signed-in' | 'guest' | 'configuration-required' | 'unavailable'; user?: { id: string; email?: string; wallet?: string } | null };
 export function CloudPlans({ basket, onLoad, galleryEnabled = false }: { basket: Basket; onLoad: (basket: Basket) => void; galleryEnabled?: boolean }) {
-  const [session, setSession] = useState<Session>({ state: 'loading' });
+  // With no working project there is no session to ask about.
+  const accountsOn = Boolean(supabaseConfig());
+  const [session, setSession] = useState<Session>({ state: accountsOn ? 'loading' : 'configuration-required' });
   // Which saved plans are shared to community plans; loaded only when the gallery is on.
   const [shared, setShared] = useState<Record<string, SharedState>>({});
   const [plans, setPlans] = useState<CloudPlan[]>([]);
@@ -108,9 +110,9 @@ export function CloudPlans({ basket, onLoad, galleryEnabled = false }: { basket:
 
   useEffect(() => {
     mounted.current = true;
-    queueMicrotask(() => void refresh());
+    if (accountsOn) queueMicrotask(() => void refresh());
     return () => { mounted.current = false; generation.current += 1; };
-  }, [refresh]);
+  }, [accountsOn, refresh]);
 
   // The Supabase browser client exists to watch an account that is already
   // signed in. A guest has nothing to watch, and the session check above is a
@@ -191,9 +193,9 @@ export function CloudPlans({ basket, onLoad, galleryEnabled = false }: { basket:
   }
 
   return <section className={styles.cloud} aria-labelledby="cloud-plans-title">
-    <div className={styles.cloudHeading}><div><h2 id="cloud-plans-title">Keep a plan for later</h2><p>Save a named split to your account, then open it on any device.</p></div><Cloud size={21} aria-hidden="true" /></div>
+    <div className={styles.cloudHeading}><div><h2 id="cloud-plans-title">Keep a plan for later</h2><p>{accountsOn ? 'Save a named split to your account, then open it on any device.' : 'Your draft is saved on this device.'}</p></div><Cloud size={21} aria-hidden="true" /></div>
     {session.state === 'loading' ? <p role="status"><LoaderCircle className={styles.spin} size={14} /> Checking account…</p>
-      : session.state === 'configuration-required' ? <div className={styles.cloudLinks}><p>Accounts are not available on this deployment yet. Your draft is saved on this device.</p></div>
+      : session.state === 'configuration-required' ? <div className={styles.cloudLinks}><p>Accounts are switched off right now, so a plan can’t be saved to one. To move this plan to another device, copy its plan link.</p></div>
         : session.state === 'unavailable' ? <><p>Cloud plans are temporarily unavailable. You can keep planning locally.</p><button className={styles.textButton} disabled={busy || refreshing} onClick={() => void refresh()}>Retry account connection</button></>
           : session.state === 'guest' ? <div className={styles.cloudLinks}><Link href="/sign-in">Sign in to save plans</Link>{authEmailEnabled() ? <Link href="/sign-up">Create an account</Link> : <span className={styles.emailPending}>New account email is being set up.</span>}</div>
             : <>

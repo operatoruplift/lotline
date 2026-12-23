@@ -187,7 +187,7 @@ These ship behind operator flags. With every flag unset, the planner, header and
   </tr>
   <tr valign="top">
     <td align="center"><img src="https://img.shields.io/badge/OPT--IN-6E8D6B?style=for-the-badge" alt="Opt-in"></td>
-    <td>Markets, Portfolio, community plans, crypto and wallet sign-in, each behind its own operator flag. A read-only check on 30 September 2026 found Markets, Portfolio and community plans enabled on lotline.dev.</td>
+    <td>Markets, Portfolio, community plans, crypto and wallet sign-in, each behind its own operator flag. A read-only check on 30 September 2026 found Markets, Portfolio and community plans enabled on lotline.dev. Community plans and wallet sign-in have been off since 11 November 2026, when their database stopped.</td>
     <td><a href="docs/markets.md">Markets and flags</a></td>
   </tr>
   <tr valign="top">
@@ -207,7 +207,7 @@ These ship behind operator flags. With every flag unset, the planner, header and
   </tr>
 </table>
 
-Public signup and password recovery stay gated until custom SMTP delivery is verified (`NEXT_PUBLIC_AUTH_EMAIL_ENABLED=false`); existing users can sign in and keep owner-scoped cloud plans. Nothing here claims traction or audits that have not happened.
+Accounts, cloud plans and community plans have been off since 11 November 2026: the Supabase project behind them stopped, and the site says so. The planner, live prices, estimates and exports work without it. [What it takes to bring them back](docs/deployment.md#accounts-off-since-11-november-2026). Public signup and password recovery also stay gated until custom SMTP delivery is verified (`NEXT_PUBLIC_AUTH_EMAIL_ENABLED=false`). Nothing here claims traction or audits that have not happened.
 
 <br>
 
@@ -298,7 +298,7 @@ Guest basket settings, budget and the manual review cadence are saved in version
 
 Live provider requests use narrow same-origin handlers. Server adapters validate issuer, Solana RPC and Jupiter responses and expose normalized fields; RPC URLs, API keys and raw provider errors are never returned. Catalog caching is about one hour, holdings about 15 seconds, and identical quotes only briefly within freshness. Requests have timeouts, queue bounds and a user-driven retry path.
 
-The Supabase-backed limiter reserves upstream start times across Vercel instances: Jupiter requests are spaced by at least 2.1 seconds and Solana requests by 150 milliseconds. Its bounded backlog rejects excess work instead of growing, and its table holds provider timing only, with no wallet or account data. A single local process also uses bounded in-process queues. Other applications using the same upstream key or IP can still consume provider allowances.
+The Supabase-backed limiter reserves upstream start times across Vercel instances: Jupiter requests are spaced by at least 2.1 seconds and Solana requests by 150 milliseconds. Its bounded backlog rejects excess work instead of growing, and its table holds provider timing only, with no wallet or account data. While its project is gone, each server instance keeps the same spacing and backlog bound on its own; several busy instances can together pass a provider's pace, and the provider then refuses. A single local process also uses bounded in-process queues. Other applications using the same upstream key or IP can still consume provider allowances.
 
 </details>
 

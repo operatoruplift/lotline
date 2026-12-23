@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reserveProviderSlot } from '../lib/server/provider-limits';
 
 beforeEach(() => {
@@ -47,4 +47,45 @@ it('sanitizes provider failures and does not send the secret to arbitrary hosts'
   fetcher.mockClear(); vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://untrusted.example');
   await expect(reserveProviderSlot('solana')).rejects.toThrow('Live request coordination is temporarily unavailable.');
   expect(fetcher).not.toHaveBeenCalled();
+});
+
+describe('while the project behind the shared limiter is gone', () => {
+  const START = Date.parse('2026-12-23T12:00:00.000Z');
+  let reserve: typeof reserveProviderSlot;
+  let fetcher: ReturnType<typeof vi.fn>;
+  beforeEach(async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://uemunksopacicpbjubtg.supabase.co');
+    vi.useFakeTimers({ now: START });
+    fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher);
+    // Each case starts with an idle server instance.
+    vi.resetModules();
+    ({ reserveProviderSlot: reserve } = await import('../lib/server/provider-limits'));
+  });
+  /** When each of these calls was let through, in milliseconds after the start. */
+  const starts = async (service: 'jupiter' | 'solana', calls: number) => {
+    const seen: number[] = [];
+    const pending = Promise.all(Array.from({ length: calls }, () => reserve(service).then(() => { seen.push(Date.now() - START); })));
+    await vi.runAllTimersAsync(); await pending;
+    return seen;
+  };
+
+  it('keeps the same spacing inside the instance and asks nothing of the project', async () => {
+    expect(await starts('jupiter', 4)).toEqual([0, 2100, 4200, 6300]);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+  it('paces each provider on its own', async () => {
+    const [jupiter, solana] = await Promise.all([starts('jupiter', 2), starts('solana', 3)]);
+    expect(jupiter).toEqual([0, 2100]);
+    expect(solana).toEqual([0, 150, 300]);
+  });
+  it('refuses work that would wait longer than the database would have allowed', async () => {
+    const waiting = Array.from({ length: 7 }, () => reserve('jupiter'));
+    await expect(reserve('jupiter')).rejects.toMatchObject({ kind: 'unavailable', message: 'Live services are busy. Wait a moment, then refresh.' });
+    await vi.runAllTimersAsync(); await Promise.all(waiting);
+    expect(await starts('jupiter', 1)).toEqual([14_700]);
+  });
+  it('still refuses when the setting is merely missing', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', '');
+    await expect(reserve('jupiter')).rejects.toMatchObject({ kind: 'configuration-required' });
+  });
 });

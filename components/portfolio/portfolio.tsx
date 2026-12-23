@@ -14,6 +14,7 @@ import { formatBps, summarizePlan } from '@/lib/domain/portfolio';
 import { buildPlanLink } from '@/lib/domain/share';
 import type { Basket } from '@/lib/domain/types';
 import { fetchMarketSnapshot } from '@/lib/client/market-snapshot';
+import { supabaseConfig } from '@/lib/supabase/config';
 import { ChangeBadge } from '../markets/asset-sheet';
 import { Following } from './following';
 import { SiteFooter, SiteHeader } from '../site-shell';
@@ -172,7 +173,7 @@ export function Portfolio({ gallery, crypto = false }: { gallery: boolean; crypt
         </div>
           : <Welcome gallery={gallery} crypto={crypto} />}
       {gallery && <Following />}
-      <p className={styles.privacy}><ShieldCheck size={14} aria-hidden="true" />Read from this browser only. Lotline sees your plan only if you save it to an account or share its link.</p>
+      <p className={styles.privacy}><ShieldCheck size={14} aria-hidden="true" />Read from this browser only. {supabaseConfig() ? 'Lotline sees your plan only if you save it to an account or share its link.' : 'Lotline does not store it.'}</p>
     </main>
     <SiteFooter />
   </>;

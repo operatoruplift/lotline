@@ -3,12 +3,13 @@ import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { z } from 'zod';
 import { AppTabBar } from '@/components/app-tab-bar';
+import { GalleryPaused } from '@/components/gallery/gallery-paused';
 import { SharedPlan } from '@/components/gallery/shared-plan';
 import { leadingWeights } from '@/lib/domain/gallery';
 import { marketIdentity } from '@/lib/domain/markets';
 import { bpsToPercent } from '@/lib/domain/rebalance';
 import { marketsEnabled } from '@/lib/server/features';
-import { galleryEnabled, readPublishedPlan } from '@/lib/server/gallery';
+import { galleryEnabled, galleryPaused, readPublishedPlan } from '@/lib/server/gallery';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -29,7 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SharedPlanPage({ params }: Props) {
   await connection();
   const id = z.uuid().safeParse((await params).id);
-  if (!galleryEnabled() || !id.success) notFound();
   const markets = marketsEnabled();
+  if (galleryPaused() && id.success) return <><GalleryPaused markets={markets} />{markets && <AppTabBar />}</>;
+  if (!galleryEnabled() || !id.success) notFound();
   return <><SharedPlan id={id.data} markets={markets} />{markets && <AppTabBar active="community" gallery />}</>;
 }

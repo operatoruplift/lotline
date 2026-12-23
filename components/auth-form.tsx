@@ -22,6 +22,8 @@ const content = {
   'reset-password': { eyebrow: 'LET’S GET YOU BACK', title: 'Reset your password.', description: 'We’ll send you a secure link to choose a new password.', action: 'Send reset link' },
   'update-password': { eyebrow: 'A FRESH START', title: 'Choose a new password.', description: 'Use at least 12 characters to protect your saved contribution plans.', action: 'Update password' },
 };
+/** Every account page while there is no working project behind accounts. */
+const switchedOffCopy = { eyebrow: 'ACCOUNTS', title: 'Accounts are switched off.', description: 'The planner works without one.' };
 /** The account page once a member is signed in: the Account tab leads here. */
 const signedInCopy = { eyebrow: 'YOUR ACCOUNT', title: 'You’re signed in.', description: 'Your saved plans are in the planner. Sign out or delete your account here.' };
 
@@ -40,7 +42,7 @@ export function AuthForm({ mode, confirmationError = false, walletSignIn = false
   const configured = Boolean(supabaseConfig());
   // A signed-in member who opens the account page sees their account, not a second sign-in.
   const [account, setAccount] = useSignedInAccount(mode === 'sign-in' && configured);
-  const copy = account ? signedInCopy : content[mode];
+  const copy = !configured ? switchedOffCopy : account ? signedInCopy : content[mode];
   const emailEnabled = authEmailEnabled();
   const emailUnavailable = !emailEnabled && (mode === 'sign-up' || mode === 'reset-password');
   // Operator-flagged; without it the forms below render exactly as before.
@@ -51,7 +53,7 @@ export function AuthForm({ mode, confirmationError = false, walletSignIn = false
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaRound, setCaptchaRound] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState(confirmationError ? 'That confirmation or reset link expired, was already used, or was opened in a different browser. Sign in or request a fresh reset link in this browser.' : '');
+  const [message, setMessage] = useState(confirmationError && configured ? 'That confirmation or reset link expired, was already used, or was opened in a different browser. Sign in or request a fresh reset link in this browser.' : '');
   const [failed, setFailed] = useState(confirmationError);
   const [canUpdate, setCanUpdate] = useState(mode !== 'update-password');
   const [checking, setChecking] = useState(mode === 'update-password' && configured);
@@ -130,10 +132,10 @@ export function AuthForm({ mode, confirmationError = false, walletSignIn = false
       <Link className={styles.brand} href="/" aria-label="Lotline home"><BrandMark /><span>Lotline</span></Link>
       <span className={styles.eyebrow}>{copy.eyebrow}</span>
       <h1 id="auth-title">{copy.title}</h1>
-      <p className={styles.intro}>{emailUnavailable && !wallet && !account ? 'The full guest planner is ready. Account email delivery is still being set up.' : copy.description}</p>
+      <p className={styles.intro}>{configured && emailUnavailable && !wallet && !account ? 'The full guest planner is ready. Account email delivery is still being set up.' : copy.description}</p>
       </header>
       {account ? <SignedInAccount user={account} onEnded={(text, error = false) => { if (!error) setAccount(null); setFailed(error); setMessage(text); }} />
-        : !configured ? <div className={styles.notice} role="status" data-auth-reveal="1"><strong>Accounts aren’t available on this deployment yet.</strong><p>You can use the full guest planner and save your draft on this device.</p><Link href="/app?mode=example">Continue with Example <ArrowRight size={16} /></Link></div>
+        : !configured ? <div className={styles.notice} role="status" data-auth-reveal="1"><strong>Nobody can sign in or create an account right now.</strong><p>Plans and reminders saved to an account can’t be opened either. You can still plan, get estimates, export, and save your draft on this device.</p><Link href="/app">Open the planner <ArrowRight size={16} /></Link></div>
         : emailUnavailable && wallet ? <><WalletSignIn mode="sign-up" /><p className={styles.walletNote}>Email sign-up opens once delivery is set up. Existing email accounts can still sign in.</p></>
         : emailUnavailable ? <div className={`${styles.notice} ${styles.readiness}`} role="status" data-auth-reveal="1"><ShieldCheck size={23} aria-hidden="true" /><strong>Signup and recovery emails aren’t available yet.</strong><p>You can build, save, and export a plan on this device. Existing users can still sign in.</p><Link href="/app?mode=example">Open the guest planner <ArrowRight size={16} /></Link></div>
           : checking ? <p role="status"><LoaderCircle className={styles.spin} size={18} /> Checking your reset link…</p>
@@ -147,9 +149,9 @@ export function AuthForm({ mode, confirmationError = false, walletSignIn = false
               {!done && <button className={styles.primary} type="submit" disabled={busy || (Boolean(captchaKey) && !captchaToken)} data-auth-reveal="4">{busy ? <><LoaderCircle className={styles.spin} size={17} /> One moment…</> : <>{content[mode].action}<ArrowRight size={17} /></>}</button>}
             </form></>}
       {message && <div className={failed ? styles.error : styles.success} role={failed ? 'alert' : 'status'}>{!failed && <Check size={18} />}{message}</div>}
-      {!account && <><div className={styles.switchLink} data-auth-reveal="5">{mode === 'sign-in' ? emailEnabled ? <>New to Lotline? <Link href="/sign-up">Create an account</Link></> : <>New to Lotline? <Link href="/app?mode=example">Try the guest planner</Link></> : <>Already have an account? <Link href="/sign-in">Sign in</Link></>}</div>
+      {configured && !account && <><div className={styles.switchLink} data-auth-reveal="5">{mode === 'sign-in' ? emailEnabled ? <>New to Lotline? <Link href="/sign-up">Create an account</Link></> : <>New to Lotline? <Link href="/app?mode=example">Try the guest planner</Link></> : <>Already have an account? <Link href="/sign-in">Sign in</Link></>}</div>
       <Link className={styles.guest} href="/app?mode=example" data-auth-reveal="6">Continue without an account <ArrowRight size={15} /></Link></>}
-      <p className={styles.privacy} data-auth-reveal="last"><ShieldCheck size={14} aria-hidden="true" /><span>{wallet ? 'An account saves only the amounts and splits you choose to upload. Wallet sign-in reads your address and one signed message; it never sends a transaction or controls your wallet.' : 'An account saves only the amounts and splits you choose to upload. It never connects to or controls your wallet.'}</span></p>
+      {configured && <p className={styles.privacy} data-auth-reveal="last"><ShieldCheck size={14} aria-hidden="true" /><span>{wallet ? 'An account saves only the amounts and splits you choose to upload. Wallet sign-in reads your address and one signed message; it never sends a transaction or controls your wallet.' : 'An account saves only the amounts and splits you choose to upload. It never connects to or controls your wallet.'}</span></p>}
     </section>
   </LiquidGlass>;
 }
